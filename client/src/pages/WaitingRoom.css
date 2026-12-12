@@ -142,4 +142,19 @@
   .waiting-page {
     padding: 0 5%;
   }
+
+  .copy-button {
+  padding: 9px 18px;
+  border: 1px solid #438779;
+  border-radius: 7px;
+  background: white;
+  color: #438779;
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.copy-button:hover {
+  background: #e9efeb;
+}
 }

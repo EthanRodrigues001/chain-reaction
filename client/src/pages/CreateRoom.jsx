@@ -1,9 +1,29 @@
 
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './CreateRoom.css'
 
 function CreateRoom() {
   const navigate = useNavigate()
+  const [roomCode, setRoomCode] = useState('')
+  const [error, setError] = useState('')
+
+  const handleJoin = () => {
+    const code = roomCode.trim().toUpperCase()
+
+    if (!code) {
+      setError('Please enter a room code.')
+      return
+    }
+
+    setError('')
+    navigate('/waiting-room', { state: { roomCode: code } })
+  }
+
+  const handleCreate = () => {
+    setError('')
+    navigate('/waiting-room', { state: { isCreator: true } })
+  }
 
   return (
     <div className="room-page">
@@ -22,7 +42,7 @@ function CreateRoom() {
             <div className="room-icon">＋</div>
             <h2>Create a Room</h2>
             <p>Start a new game and invite your friend.</p>
-            <button onClick={() => navigate('/waiting-room')}>
+            <button onClick={handleCreate}>
               Create Room →
             </button>
           </div>
@@ -31,8 +51,20 @@ function CreateRoom() {
             <div className="room-icon">↗</div>
             <h2>Join a Room</h2>
             <p>Have a room code? Enter it to join your friend.</p>
-            <input type="text" placeholder="Enter room code" />
-            <button onClick={() => navigate('/waiting-room')}>
+
+            <input
+              type="text"
+              placeholder="Enter room code"
+              value={roomCode}
+              onChange={(e) => {
+                setRoomCode(e.target.value)
+                setError('')
+              }}
+            />
+
+            {error && <p className="room-error">{error}</p>}
+
+            <button onClick={handleJoin}>
               Join Room →
             </button>
           </div>

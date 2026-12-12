@@ -131,4 +131,10 @@
   .room-page {
     padding: 0 5%;
   }
+
+  .room-error {
+  color: #d45b5b !important;
+  font-size: 12px;
+  margin-top: 10px;
+}
 }

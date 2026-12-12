@@ -93,9 +93,24 @@
 }
 
 .game-orb {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
+  animation: orbPop 0.2s ease-out;
+}
+
+@keyframes orbPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .teal-orb {
@@ -194,4 +209,6 @@
   .game-sidebar {
     width: min(100%, 480px);
   }
+
+
 }

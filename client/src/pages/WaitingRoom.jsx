@@ -1,9 +1,27 @@
 
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
 import './WaitingRoom.css'
 
 function WaitingRoom() {
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const roomCode = location.state?.roomCode || '------'
+  const isCreator = location.state?.isCreator || false
+
+  const [copied, setCopied] = useState(false)
+
+  const copyRoomCode = async () => {
+    if (roomCode === '------') return
+
+    try {
+      await navigator.clipboard.writeText(roomCode)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   return (
     <div className="waiting-page">
@@ -19,16 +37,26 @@ function WaitingRoom() {
 
         <div className="waiting-card">
           <h3>ROOM CODE</h3>
-          <div className="room-code">------</div>
+
+          <div className="room-code">{roomCode}</div>
+
+          {isCreator && (
+            <button className="copy-button" onClick={copyRoomCode}>
+              {copied ? 'Copied!' : 'Copy Room Code'}
+            </button>
+          )}
+
           <p className="waiting-note">
-            Your room code will appear here once the server is connected.
+            {isCreator
+              ? 'Share this code with your friend.'
+              : 'You have entered this room code.'}
           </p>
 
           <div className="player-status">
             <div className="player-avatar">P1</div>
             <div>
               <strong>Player 1</strong>
-              <p>Room creator</p>
+              <p>{isCreator ? 'You (Room creator)' : 'Room creator'}</p>
             </div>
             <span className="online-status">Ready</span>
           </div>
