@@ -46,36 +46,64 @@ export function getMoves(board, player) {
   return moves;
 }
 
-export function addAtom(board, cell, player) {
+function criticalMass(i) {
+  return neighbours(i).length;
+}
+
+function copyBoard(board) {
   const b = [];
   for (let i = 0; i < board.length; i++) {
     b.push({ owner: board[i].owner, count: board[i].count });
   }
+  return b;
+}
 
-  let exploded = false;
-  let steps = 0;
+function othersRemain(board, player) {
+  for (let i = 0; i < board.length; i++) {
+    if (board[i].owner !== null && board[i].owner !== player) return true;
+  }
+  return false;
+}
 
-  function add(i) {
-    steps++;
-    if (steps > 500) return;
+export function addAtom(board, cell, player) {
+  const b = copyBoard(board);
 
-    b[i].owner = player;
-    b[i].count++;
+  b[cell].owner = player;
+  b[cell].count++;
 
-    if (b[i].count >= neighbours(i).length) {
-      b[i].owner = null;
-      b[i].count = 0;
-      exploded = true;
+  if (b[cell].count < criticalMass(cell)) {
+    return { board: b, exploded: false, waves: [] };
+  }
 
-      const around = neighbours(i);
-      for (let k = 0; k < around.length; k++) {
-        add(around[k]);
+  const waves = [];
+  let wave = [cell];
+
+  while (wave.length > 0) {
+    for (const i of wave) {
+      b[i].count -= criticalMass(i);
+      if (b[i].count === 0) b[i].owner = null;
+    }
+
+    const candidates = new Set(wave);
+    for (const i of wave) {
+      for (const n of neighbours(i)) {
+        b[n].owner = player;
+        b[n].count++;
+        candidates.add(n);
       }
+    }
+
+    waves.push({ exploded: wave, board: copyBoard(b) });
+
+    if (!othersRemain(b, player)) break;
+
+    wave = [];
+    for (const i of candidates) {
+      if (b[i].count >= criticalMass(i)) wave.push(i);
     }
   }
 
-  add(cell);
-  return { board: b, exploded };
+  return { board: b, exploded: true, waves };
 }
 
 function checkWinner(room) {
